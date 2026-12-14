@@ -19,8 +19,8 @@ use GT\Cli\ProgressBar;
 use GT\Cli\Stream;
 use GT\Cli\StreamName;
 
-/** @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
+/** @SuppressWarnings("PHPMD.ExcessiveClassComplexity")
+ * @SuppressWarnings("PHPMD.CouplingBetweenObjects")
  */
 abstract class Command {
 	protected ?Stream $stream;
@@ -106,7 +106,7 @@ abstract class Command {
 		$this->checkOptionArguments($argumentList);
 	}
 
-	/** @SuppressWarnings(PHPMD.CyclomaticComplexity) */
+	/** @SuppressWarnings("PHPMD.CyclomaticComplexity") */
 	public function getArgumentValueList(
 		ArgumentList $arguments
 	):ArgumentValueList {
