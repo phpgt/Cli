@@ -41,7 +41,7 @@ class VersionCommand extends Command {
 		return [];
 	}
 
-	/** @SuppressWarnings(PHPMD.StaticAccess) */
+	/** @SuppressWarnings("PHPMD.StaticAccess") */
 	protected function getVersion():string {
 		$package = InstalledVersions::getRootPackage()["name"];
 		return InstalledVersions::getVersion($package) ?? "";

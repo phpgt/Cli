@@ -152,7 +152,7 @@ class Application {
 		throw new InvalidCommandException($name);
 	}
 
-	/** @SuppressWarnings(PHPMD.ExitExpression) */
+	/** @SuppressWarnings("PHPMD.ExitExpression") */
 	private function exit():void {
 		if(isset($this->exitHandler)) {
 			call_user_func($this->exitHandler, $this->exitCode);
