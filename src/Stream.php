@@ -15,6 +15,8 @@ class Stream {
 	protected SplFileObject $currentStream;
 	protected ?Palette $outputForeground = null;
 	protected ?Palette $outputBackground = null;
+	/** @var TextFormat[] */
+	protected array $outputFormats = [];
 
 	protected string $lastLineBuffer;
 	private bool $lastLineRepeats;
@@ -92,14 +94,7 @@ class Stream {
 		$foreground ??= $this->outputForeground;
 		$background ??= $this->outputBackground;
 
-		if($foreground || $background) {
-			$message = $this->wrapInPalette(
-				$message,
-				$foreground,
-				$background
-			);
-		}
-
+		$message = $this->wrapInFormatting($message, $foreground, $background);
 		$this->getNamedStream($streamName)->fwrite($message);
 	}
 
@@ -165,6 +160,14 @@ class Stream {
 		$this->outputBackground = null;
 	}
 
+	public function setOutputFormat(TextFormat...$formats):void {
+		$this->outputFormats = $formats;
+	}
+
+	public function resetOutputFormat():void {
+		$this->outputFormats = [];
+	}
+
 	protected function getNamedStream(StreamName $streamName):SplFileObject {
 		switch($streamName) {
 		case StreamName::IN:
@@ -176,12 +179,12 @@ class Stream {
 		}
 	}
 
-	private function wrapInPalette(
+	private function wrapInFormatting(
 		string $message,
 		?Palette $foreground = null,
 		?Palette $background = null
 	):string {
-		$codeList = [];
+		$codeList = array_column($this->outputFormats, "value");
 		if($foreground) {
 			$codeList []= $foreground->getForegroundCode();
 		}

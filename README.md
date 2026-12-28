@@ -97,7 +97,7 @@ class TweetCommand extends Command {
 
 Options may appear before, after, or between positional arguments. Positional arguments retain their relative order. Options declared with `takesValue` set to `false` are flags and do not consume the following argument. Quote wildcard values such as `'*'` to prevent shell expansion.
 
-## Coloured output
+## Coloured and formatted output
 
 Within a `Command`, output can be coloured consistently using the palette API:
 
@@ -106,6 +106,19 @@ $this->output("some text", Palette::GREEN); // single green message, resets afte
 $this->setOutputPalette(Palette::RED, Palette::BLACK); // set default fg/bg
 $this->output("all output now uses the default palette");
 $this->resetOutputPalette(); // reset to terminal default
+```
+
+Use `GT\Cli\TextFormat` to combine text styles with or without a palette.
+Each call to `setOutputFormat()` replaces the current styles. Resetting
+the styles leaves the colours in place, and vice versa.
+
+```php
+$this->setOutputPalette(Palette::CYAN, Palette::YELLOW);
+$this->setOutputFormat(TextFormat::BOLD, TextFormat::UNDERLINE);
+$this->output("Heading");
+$this->resetOutputFormat();
+$this->output("Body text in the same colours");
+$this->resetOutputPalette();
 ```
 
 # Proudly sponsored by

@@ -18,6 +18,7 @@ use GT\Cli\Palette;
 use GT\Cli\ProgressBar;
 use GT\Cli\Stream;
 use GT\Cli\StreamName;
+use GT\Cli\TextFormat;
 
 /** @SuppressWarnings("PHPMD.ExcessiveClassComplexity")
  * @SuppressWarnings("PHPMD.CouplingBetweenObjects")
@@ -245,6 +246,22 @@ abstract class Command {
 		}
 
 		$this->stream->resetOutputPalette();
+	}
+
+	protected function setOutputFormat(TextFormat...$formats):void {
+		if(!isset($this->stream)) {
+			return;
+		}
+
+		$this->stream->setOutputFormat(...$formats);
+	}
+
+	protected function resetOutputFormat():void {
+		if(!isset($this->stream)) {
+			return;
+		}
+
+		$this->stream->resetOutputFormat();
 	}
 
 	protected function createProgressBar(

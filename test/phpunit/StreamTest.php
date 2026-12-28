@@ -4,6 +4,7 @@ namespace GT\Cli\Test;
 use GT\Cli\Palette;
 use GT\Cli\Stream;
 use GT\Cli\StreamName;
+use GT\Cli\TextFormat;
 use PHPUnit\Framework\TestCase;
 
 class StreamTest extends TestCase {
@@ -243,16 +244,33 @@ class StreamTest extends TestCase {
 		);
 	}
 
+	public function testSetOutputFormat_replaceAndReset():void {
+		$stream = new Stream("php://memory", "php://memory", "php://memory");
+		$out = $stream->getOutStream();
 
+		$stream->setOutputFormat(TextFormat::BOLD);
+		$stream->write("first");
+		$stream->write("second");
+		$stream->setOutputFormat(TextFormat::ITALIC, TextFormat::UNDERLINE);
+		$stream->write("third");
+		$stream->resetOutputFormat();
+		$stream->write("plain");
 
-	public function testWrapInPalette_withNoPaletteReturnsMessage():void {
+		$out->rewind();
+		self::assertSame(
+			"\e[1mfirst\e[0m\e[1msecond\e[0m\e[3;4mthird\e[0mplain",
+			$out->fread(1024)
+		);
+	}
+
+	public function testWrapInFormatting_withNoFormattingReturnsMessage():void {
 		$stream = new Stream(
 			"php://memory",
 			"php://memory",
 			"php://memory"
 		);
 		$reflection = new \ReflectionClass($stream);
-		$method = $reflection->getMethod("wrapInPalette");
+		$method = $reflection->getMethod("wrapInFormatting");
 
 		$output = $method->invoke($stream, "plain", null, null);
 		self::assertSame("plain", $output);

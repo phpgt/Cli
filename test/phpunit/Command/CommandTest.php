@@ -20,6 +20,7 @@ use GT\Cli\Parameter\Parameter;
 use GT\Cli\ProgressBar;
 use GT\Cli\Stream;
 use GT\Cli\StreamName;
+use GT\Cli\TextFormat;
 use GT\Cli\Test\Helper\ArgumentMockTestCase;
 use GT\Cli\Test\Helper\Command\AllParameterTypesCommand;
 use GT\Cli\Test\Helper\Command\ComboRequiredOptionalParameterCommand;
@@ -490,6 +491,8 @@ class CommandTest extends ArgumentMockTestCase {
 				$this->output("one");
 				$this->setOutputPalette();
 				$this->resetOutputPalette();
+				$this->setOutputFormat(TextFormat::BOLD);
+				$this->resetOutputFormat();
 				$this->saveCursorPosition();
 				$this->restoreCursorPosition();
 				$this->moveCursorUp();
@@ -749,6 +752,34 @@ class CommandTest extends ArgumentMockTestCase {
 		$command->setStream($stream);
 		$command->setPalettePublic(Palette::RED, Palette::BLACK);
 		$command->resetPalettePublic();
+	}
+
+	public function testSetOutputFormat_independentOfPalette():void {
+		$stream = new Stream("php://memory", "php://memory", "php://memory");
+		$command = new class extends TestCommand {
+			public function run(?ArgumentValueList $arguments = null):int {
+				$this->setOutputPalette(Palette::CYAN, Palette::YELLOW);
+				$this->setOutputFormat(TextFormat::BOLD, TextFormat::UNDERLINE);
+				$this->output("heading");
+				$this->resetOutputFormat();
+				$this->output("colour only");
+				$this->setOutputFormat(TextFormat::BOLD);
+				$this->resetOutputPalette();
+				$this->output("bold only");
+				return 0;
+			}
+		};
+		$command->setStream($stream);
+		$command->run();
+
+		$out = $stream->getOutStream();
+		$out->rewind();
+		self::assertSame(
+			"\e[1;4;36;43mheading" . PHP_EOL . "\e[0m"
+			. "\e[36;43mcolour only" . PHP_EOL . "\e[0m"
+			. "\e[1mbold only" . PHP_EOL . "\e[0m",
+			$out->fread(1024)
+		);
 	}
 
 	public function testCreateProgressBar():void {
